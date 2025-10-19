@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão Completo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --c-primary: #4a90e2;
+            --c-secondary: #50e3c2;
+            --c-success: #28a745;
+            --c-bg: #f7f9fc;
+            --c-card: #ffffff;
+            --c-text: #333;
+            --c-text-gray: #777;
+            --c-border: #eee;
+            --shadow: 0 4px 15px rgba(0,0,0,0.08);
+            --c-nav-btn-bg-light: #eef1f5;
+            --c-nav-btn-text-light: var(--c-text);
+        }
+        [data-theme="dark"] {
+            --c-primary: #5a9eee;
+            --c-secondary: #50e3c2;
+            --c-success: #28a745;
+            --c-bg: #1a1a2e;
+            --c-card: #242a44;
+            --c-text: #e0e0e0;
+            --c-text-gray: #a0a0a0;
+            --c-border: #3a3f58;
+            --c-nav-btn-bg-dark: #3a3f58;
+            --c-nav-btn-text-dark: var(--c-text);
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--c-bg);
+            color: var(--c-text);
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container { max-width: 800px; margin: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header-title h1 { color: var(--c-primary); margin: 0; font-size: 2em; }
+        .header-title p { color: var(--c-text-gray); margin: 0; }
+        .header-actions { display: flex; align-items: center; gap: 15px; }
+        .theme-switch { cursor: pointer; font-size: 24px; }
+        .icon-btn { background: none; border: none; cursor: pointer; font-size: 24px; color: var(--c-text-gray); padding: 5px; }
+        .card { background-color: var(--c-card); border-radius: 12px; padding: 25px; box-shadow: var(--shadow); margin-bottom: 25px; transition: background-color 0.3s; }
+        h2 { margin-top: 0; color: var(--c-text); border-bottom: 2px solid var(--c-primary); padding-bottom: 10px; display: inline-block; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-field { display: flex; flex-direction: column; }
+        .form-field.full-width { grid-column: 1 / -1; }
+        label { margin-bottom: 8px; font-weight: 600; font-size: 0.9em; }
+        input, textarea { padding: 12px; border: 1px solid var(--c-border); border-radius: 8px; font-size: 1em; font-family: 'Poppins', sans-serif; background-color: var(--c-bg); color: var(--c-text); }
+        .button-group { display: flex; gap: 10px; margin-top: 10px; }
+        button { flex-grow: 1; padding: 12px; border: none; border-radius: 8px; font-size: 1em; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background-color: var(--c-primary); color: white; }
+        .btn-secondary { background-color: var(--c-border); color: var(--c-text); }
+        .btn-whatsapp { background-color: var(--c-success); color: white; }
+        .nav-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .nav-btn {
+            background: var(--c-nav-btn-bg-light);
+            color: var(--c-nav-btn-text-light);
+            border-radius: 8px; padding: 5px 10px; font-weight: 600;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        [data-theme="dark"] .nav-btn {
+            background: var(--c-nav-btn-bg-dark);
+            color: var(--c-nav-btn-text-dark);
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--c-border); }
+        .action-cell { text-align: right; }
+        .action-cell .icon-btn { font-size: 18px; }
+        .details-row { font-size: 0.9em; color: var(--c-text-gray); }
+        .details-row td { padding-top: 0; }
+        .summary-total { text-align: right; margin-top: 20px; font-size: 1.3em; font-weight: 700; }
+        .summary-total span { color: var(--c-secondary); background: #e4fcf7; padding: 5px 10px; border-radius: 8px; }
+        [data-theme="dark"] .summary-total span { background: rgba(80, 227, 194, 0.2); }
+        #settings-panel, #month-report-card { display: none; }
+        hr { border: none; border-top: 1px solid var(--c-border); margin: 20px 0; }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; -webkit-text-size-adjust: 100%; }
+            .card { padding: 15px; }
+            .header { flex-direction: column; gap: 15px; text-align: center; }
+            .header-title h1 { font-size: 1.8em; }
+            .form-grid { grid-template-columns: 1fr; }
+            .button-group { flex-direction: column; }
+            .nav-header { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; margin-bottom: 15px; }
+            .nav-header h2 { text-align: center; margin: 0; font-size: 1.1em; }
+            .nav-header .nav-btn { padding: 5px; }
+            .summary-total { font-size: 1.1em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-title">
+                <h1>Painel de Gestão</h1>
+                <p>Controle de horas, finanças e relatórios.</p>
+            </div>
+            <div class="header-actions">
+                <div class="theme-switch" id="theme-toggle" title="Alternar tema">🌙</div>
+                <button class="icon-btn" id="toggle-reports-btn" title="Relatórios Mensais">📊</button>
+                <button class="icon-btn" id="toggle-settings-btn" title="Configurações">⚙️</button>
+            </div>
+        </header>
+
+        <div class="card" id="settings-panel">
+            <h2>Configurações e Backup</h2>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="setting-whatsapp">Nº de WhatsApp para Relatórios:</label>
+                    <input type="tel" id="setting-whatsapp" placeholder="Ex: 5511987654321">
+                </div>
+                <div class="form-field">
+                    <label for="setting-salary">Salário Mensal Base (R$):</label>
+                    <input type="number" id="setting-salary" placeholder="1800.00">
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" id="save-settings-btn">Salvar Configurações</button>
+            </div>
+            <hr>
+            <div class="button-group">
+                <button class="btn-primary" id="export-data-btn">📤 Exportar Dados</button>
+                <button class="btn-secondary" id="import-data-btn">📥 Importar Dados</button>
+                <input type="file" id="import-file-input" accept=".json" style="display: none;">
+            </div>
+        </div>
+        
+        <div class="card" id="month-report-card">
+            <div class="nav-header">
+                <button class="nav-btn" id="prev-month-btn">&lt; Mês Anterior</button>
+                <h2 id="month-title">Relatório Mensal</h2>
+                <button class="nav-btn" id="next-month-btn">Próximo Mês &gt;</button>
+            </div>
+            <p><strong>Total de Horas:</strong> <span id="month-total-hours">0h</span></p>
+            <p><strong>Total em Pagamentos (Horas):</strong> <span id="month-total-payment">R$ 0,00</span></p>
+            <p><strong>(+) Total em Despesas:</strong> <span id="month-total-expenses">R$ 0,00</span></p>
+            <p><strong>(-) Total em Adiantamentos:</strong> <span id="month-total-advances">R$ 0,00</span></p>
+            <hr>
+            <p class="summary-total"><strong>Líquido a Pagar no Mês:</strong> <span id="month-net-total">R$ 0,00</span></p>
+            <div class="button-group" style="margin-top:15px;">
+                <button class="btn-whatsapp" id="whatsapp-report-btn">💬 Enviar Relatório por WhatsApp</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 id="form-title"> Lançar Horas do Dia</h2>
+            <input type="hidden" id="entry-id">
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="entry-date">Data:</label>
+                    <input type="date" id="entry-date">
+                </div>
+                <div class="form-field">
+                    <label for="entry-hours">Horas Trabalhadas:</label>
+                    <input type="number" id="entry-hours" min="0" step="0.5" placeholder="Ex: 6.5">
+                </div>
+                <div class="form-field">
+                    <label for="entry-expenses">(+) Despesas (R$):</label>
+                    <input type="number" id="entry-expenses" min="0" step="0.01" placeholder="Ex: 15.50">
+                </div>
+                <div class="form-field">
+                    <label for="entry-advances">(-) Adiantamentos (R$):</label>
+                    <input type="number" id="entry-advances" min="0" step="0.01" placeholder="Ex: 50.00">
+                </div>
+                <div class="form-field full-width">
+                    <label for="entry-notes">Observações:</label>
+                    <textarea id="entry-notes" placeholder="Ex: Compra de material, adiantamento para transporte, etc."></textarea>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" id="add-entry-btn">✅ Salvar Lançamento</button>
+                <button class="btn-secondary" id="clear-form-btn" style="display: none;">Cancelar Edição</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="nav-header">
+                <button class="nav-btn" id="prev-week-btn">&lt; Anterior</button>
+                <h2 id="week-title">Resumo da Semana</h2>
+                <button class="nav-btn" id="next-week-btn">Próxima &gt;</button>
+            </div>
+            <table>
+                <thead><tr><th>Detalhes</th><th style="text-align: right;">Ações</th></tr></thead>
+                <tbody id="week-summary-body"></tbody>
+            </table>
+            <div class="summary-total">
+                Total a Pagar na Semana: <span id="total-payment">R$ 0,00</span>
+            </div>
+        </div>
+    </div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    let state = {
+        entries: [],
+        settings: { whatsappNumber: '', baseSalary: 1800.00, theme: 'light' },
+        weekOffset: 0,
+        monthOffset: 0,
+        valorHora: 0
+    };
+    
+    const dom = Object.fromEntries(
+        Array.from(document.querySelectorAll('[id]')).map(el => [el.id.replace(/-(\w)/g, (m, p1) => p1.toUpperCase()), el])
+    );
+    
+    // --- FUNÇÕES DE LÓGICA E CÁLCULO ---
+    const saveState = () => localStorage.setItem('timeTrackerState', JSON.stringify(state));
+    
+    // --- CORREÇÃO DE ESTADO APLICADA AQUI ---
+    // Função de carregamento mais robusta para evitar erros com dados salvos de versões antigas.
+    const loadState = () => {
+        const saved = localStorage.getItem('timeTrackerState');
+        const defaultState = {
+            entries: [],
+            settings: { whatsappNumber: '', baseSalary: 1800.00, theme: 'light' },
+            weekOffset: 0,
+            monthOffset: 0,
+            valorHora: 0
+        };
+        if (saved) {
+            const loadedState = JSON.parse(saved);
+            // Mescla o estado salvo com o padrão para garantir que todas as chaves existam.
+            state = {...defaultState, ...loadedState};
+            state.settings = {...defaultState.settings, ...(loadedState.settings || {})};
+        } else {
+            state = defaultState;
+        }
+        // Garante que os offsets são numéricos para evitar erros de cálculo
+        state.weekOffset = Number(state.weekOffset) || 0;
+        state.monthOffset = Number(state.monthOffset) || 0;
+    };
+
+    const parseDate = (dateString) => {
+        if (!dateString || !dateString.includes('-')) return null;
+        const parts = dateString.split('-');
+        return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+    };
+
+    const calculateValorHora = () => {
+        const horasMes = 8 * 6 * 4.345;
+        state.valorHora = state.settings.baseSalary / horasMes;
+    };
+
+    const formatCurrency = (val) => (val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const formatDate = (dateObj) => {
+        if(!dateObj || isNaN(dateObj)) return 'Data Inválida';
+        return dateObj.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+    };
+
+    // --- RENDERIZAÇÃO NA TELA ---
+    const render = () => {
+        calculateValorHora();
+        renderTheme();
+        renderSettings();
+        renderWeekSummary();
+        renderMonthSummary();
+    };
+
+    const renderTheme = () => {
+        document.documentElement.setAttribute('data-theme', state.settings.theme);
+        dom.themeToggle.textContent = state.settings.theme === 'light' ? '🌙' : '☀️';
+    };
+
+    const renderSettings = () => {
+        dom.settingWhatsapp.value = state.settings.whatsappNumber;
+        dom.settingSalary.value = state.settings.baseSalary;
+    };
+    
+    const renderWeekSummary = () => {
+        dom.weekSummaryBody.innerHTML = '';
+        let weeklyNetTotal = 0;
+        const today = new Date();
+        today.setDate(today.getDate() + (state.weekOffset * 7));
+        const dayOfWeek = today.getDay();
+        const diffToMonday = (dayOfWeek === 0) ? 6 : dayOfWeek - 1;
+        const startOfWeek = new Date(today);
+        startOfWeek.setDate(today.getDate() - diffToMonday);
+        startOfWeek.setHours(0, 0, 0, 0);
+        const endOfWeek = new Date(startOfWeek);
+        endOfWeek.setDate(startOfWeek.getDate() + 6);
+        endOfWeek.setHours(23, 59, 59, 999);
+        dom.weekTitle.textContent = `Semana de ${startOfWeek.toLocaleDateString('pt-BR')} a ${endOfWeek.toLocaleDateString('pt-BR')}`;
+        dom.nextWeekBtn.disabled = state.weekOffset >= 0;
+        
+        const weekEntries = state.entries.filter(e => {
+            const entryDate = parseDate(e.date);
+            return entryDate && entryDate >= startOfWeek && entryDate <= endOfWeek;
+        }).sort((a, b) => parseDate(a.date) - parseDate(b.date));
+
+        weekEntries.forEach(entry => {
+            const payment = entry.hours * state.valorHora;
+            const netEntryTotal = payment + (entry.expenses || 0) - (entry.advances || 0);
+            weeklyNetTotal += netEntryTotal;
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>
+                    <strong>${formatDate(parseDate(entry.date))}</strong> - ${entry.hours}h (${formatCurrency(payment)})
+                </td>
+                <td class="action-cell">
+                    <button class="icon-btn edit-btn" data-id="${entry.date}" title="Editar">✏️</button>
+                    <button class="icon-btn delete-btn" data-id="${entry.date}" title="Excluir">🗑️</button>
+                </td>
+            `;
+            dom.weekSummaryBody.appendChild(row);
+            if (entry.notes || entry.expenses > 0 || entry.advances > 0) {
+                const detailsRow = document.createElement('tr');
+                detailsRow.className = 'details-row';
+                let detailsHtml = '';
+                if(entry.expenses > 0) detailsHtml += `(+) Despesas: ${formatCurrency(entry.expenses)}. `;
+                if(entry.advances > 0) detailsHtml += `(-) Adiantamento: ${formatCurrency(entry.advances)}. `;
+                if(entry.notes) detailsHtml += `<em>Obs: ${entry.notes}</em>`;
+                detailsRow.innerHTML = `<td colspan="2">${detailsHtml}</td>`;
+                dom.weekSummaryBody.appendChild(detailsRow);
+            }
+        });
+        dom.totalPayment.textContent = formatCurrency(weeklyNetTotal);
+    };
+
+    const renderMonthSummary = () => {
+        const referenceDate = new Date();
+        referenceDate.setDate(1);
+        referenceDate.setMonth(referenceDate.getMonth() + state.monthOffset);
+        
+        const startOfMonth = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), 1);
+        const endOfMonth = new Date(referenceDate.getFullYear(), referenceDate.getMonth() + 1, 0);
+        
+        dom.monthTitle.textContent = referenceDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+        dom.nextMonthBtn.disabled = state.monthOffset >= 0;
+        
+        const monthEntries = state.entries.filter(e => {
+            const entryDate = parseDate(e.date);
+            return entryDate && entryDate >= startOfMonth && entryDate <= endOfMonth;
+        });
+        
+        const totals = monthEntries.reduce((acc, entry) => {
+            acc.hours += entry.hours || 0;
+            acc.payment += (entry.hours || 0) * state.valorHora;
+            acc.expenses += entry.expenses || 0;
+            acc.advances += entry.advances || 0;
+            return acc;
+        }, { hours: 0, payment: 0, expenses: 0, advances: 0 });
+        
+        totals.net = totals.payment + totals.expenses - totals.advances;
+        dom.monthTotalHours.textContent = `${totals.hours.toFixed(1)}h`;
+        dom.monthTotalPayment.textContent = formatCurrency(totals.payment);
+        dom.monthTotalExpenses.textContent = formatCurrency(totals.expenses);
+        dom.monthTotalAdvances.textContent = formatCurrency(totals.advances);
+        dom.monthNetTotal.textContent = formatCurrency(totals.net);
+    };
+
+    const clearForm = () => {
+        dom.formTitle.textContent = "Lançar Horas do Dia";
+        dom.entryId.value = '';
+        dom.entryDate.valueAsDate = new Date();
+        dom.entryHours.value = '';
+        dom.entryExpenses.value = '';
+        dom.entryAdvances.value = '';
+        dom.entryNotes.value = '';
+        dom.addEntryBtn.textContent = "✅ Salvar Lançamento";
+        dom.clearFormBtn.style.display = 'none';
+        dom.entryDate.disabled = false;
+    };
+    
+    // --- MANIPULADORES DE EVENTOS ---
+    dom.addEntryBtn.addEventListener('click', () => {
+        const id = dom.entryId.value || dom.entryDate.value;
+        const hours = parseFloat(dom.entryHours.value) || 0;
+        if (!id || hours <= 0) {
+            alert('Por favor, preencha a data e as horas corretamente.');
+            return;
+        }
+        state.entries = state.entries.filter(e => e.date !== id);
+        state.entries.push({
+            date: dom.entryDate.value,
+            hours: hours,
+            expenses: parseFloat(dom.entryExpenses.value) || 0,
+            advances: parseFloat(dom.entryAdvances.value) || 0,
+            notes: dom.entryNotes.value.trim()
+        });
+        saveState();
+        render();
+        clearForm();
+        alert('Lançamento salvo com sucesso!');
+    });
+
+    dom.weekSummaryBody.addEventListener('click', e => {
+        const id = e.target.dataset.id;
+        if (!id) return;
+        const target = e.target.closest('.icon-btn');
+        if (!target) return;
+
+        if (target.classList.contains('delete-btn')) {
+            if (confirm(`Tem certeza que deseja excluir o lançamento do dia ${formatDate(parseDate(id))}?`)) {
+                state.entries = state.entries.filter(entry => entry.date !== id);
+                saveState();
+                render();
+            }
+        } else if (target.classList.contains('edit-btn')) {
+            const entry = state.entries.find(entry => entry.date === id);
+            if (entry) {
+                dom.formTitle.textContent = `Editando Lançamento de ${formatDate(parseDate(id))}`;
+                dom.entryId.value = entry.date;
+                dom.entryDate.value = entry.date;
+                dom.entryDate.disabled = true;
+                dom.entryHours.value = entry.hours;
+                dom.entryExpenses.value = entry.expenses || '';
+                dom.entryAdvances.value = entry.advances || '';
+                dom.entryNotes.value = entry.notes || '';
+                dom.addEntryBtn.textContent = "💾 Salvar Alterações";
+                dom.clearFormBtn.style.display = 'block';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+    });
+    
+    dom.toggleSettingsBtn.addEventListener('click', () => dom.settingsPanel.style.display = dom.settingsPanel.style.display === 'block' ? 'none' : 'block');
+    dom.toggleReportsBtn.addEventListener('click', () => dom.monthReportCard.style.display = dom.monthReportCard.style.display === 'block' ? 'none' : 'block');
+    dom.clearFormBtn.addEventListener('click', clearForm);
+    dom.prevWeekBtn.addEventListener('click', () => { state.weekOffset--; render(); });
+    dom.nextWeekBtn.addEventListener('click', () => { if (state.weekOffset < 0) { state.weekOffset++; render(); } });
+    dom.prevMonthBtn.addEventListener('click', () => { state.monthOffset--; render(); });
+    dom.nextMonthBtn.addEventListener('click', () => { if (state.monthOffset < 0) { state.monthOffset++; render(); } });
+    dom.themeToggle.addEventListener('click', () => {
+        state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light';
+        saveState();
+        renderTheme();
+    });
+
+    dom.saveSettingsBtn.addEventListener('click', () => {
+        state.settings.whatsappNumber = dom.settingWhatsapp.value.replace(/\D/g, '');
+        state.settings.baseSalary = parseFloat(dom.settingSalary.value) || 0;
+        saveState();
+        render();
+        alert('Configurações salvas!');
+    });
+
+    dom.whatsappReportBtn.addEventListener('click', () => {
+        if (!state.settings.whatsappNumber) {
+            alert('Por favor, defina seu número de WhatsApp nas Configurações antes de enviar.');
+            dom.settingsPanel.style.display = 'block';
+            dom.settingWhatsapp.focus();
+            return;
+        }
+
+        const referenceDate = new Date();
+        referenceDate.setDate(1);
+        referenceDate.setMonth(referenceDate.getMonth() + state.monthOffset);
+        
+        if (isNaN(referenceDate)) {
+            alert("Erro: Não foi possível determinar a data do relatório. Tente recarregar a página.");
+            return;
+        }
+
+        const startOfMonth = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), 1);
+        const endOfMonth = new Date(referenceDate.getFullYear(), referenceDate.getMonth() + 1, 0);
+        const monthName = referenceDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+        const monthEntries = state.entries.filter(e => {
+            const entryDate = parseDate(e.date);
+            return entryDate && entryDate >= startOfMonth && entryDate <= endOfMonth;
+        });
+        
+        const totals = monthEntries.reduce((acc, entry) => {
+            acc.hours += entry.hours || 0;
+            acc.payment += (entry.hours || 0) * state.valorHora;
+            acc.expenses += entry.expenses || 0;
+            acc.advances += entry.advances || 0;
+            return acc;
+        }, { hours: 0, payment: 0, expenses: 0, advances: 0 });
+        totals.net = totals.payment + totals.expenses - totals.advances;
+        
+        const body = `
+*Relatório de Gestão - ${monthName}*
+
+Resumo do Mês:
+-----------------------------------
+- *Total de Horas:* ${totals.hours.toFixed(1)}h
+- *Pagamento (Horas):* ${formatCurrency(totals.payment)}
+- *(+) Despesas:* ${formatCurrency(totals.expenses)}
+- *(-) Adiantamentos:* ${formatCurrency(totals.advances)}
+-----------------------------------
+*LÍQUIDO A PAGAR:* ${formatCurrency(totals.net)}
+-----------------------------------
+
+_Relatório gerado pelo Painel de Gestão._
+        `.trim().replace(/^\s+/gm, '');
+
+        const whatsappLink = `https://wa.me/${state.settings.whatsappNumber}?text=${encodeURIComponent(body)}`;
+        window.open(whatsappLink, '_blank');
+    });
+
+    dom.exportDataBtn.addEventListener('click', () => {
+        const dataStr = JSON.stringify(state, null, 2);
+        const blob = new Blob([dataStr], {type: "application/json"});
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `backup_gestao_${new Date().toISOString().slice(0,10)}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+    });
+
+    dom.importDataBtn.addEventListener('click', () => dom.importFileInput.click());
+    dom.importFileInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (!confirm('Isso irá substituir TODOS os dados atuais. Deseja continuar?')) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const imported = JSON.parse(ev.target.result);
+                if (imported.entries && imported.settings) {
+                    state = imported;
+                    saveState();
+                    init();
+                    alert('Dados importados com sucesso!');
+                } else { throw new Error('Formato de arquivo inválido.'); }
+            } catch (err) {
+                alert(`Erro: Arquivo de backup inválido ou corrompido. (${err.message})`);
+            }
+        };
+        reader.readAsText(file);
+    });
+
+    // --- INICIALIZAÇÃO ---
+    function init() {
+        loadState();
+        render();
+        clearForm();
+    }
+    init();
+});
+</script>
+</body>
+</html>
